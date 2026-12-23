@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
     <!-- リリースの版。タグ vX.Y.Z と一致させる（docs/development.md の「リリース」）。 -->
-    <Version>0.3.3</Version>
+    <Version>0.3.4</Version>
   </PropertyGroup>
 </Project>
