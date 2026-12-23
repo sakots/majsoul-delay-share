@@ -10,6 +10,8 @@ namespace AtoTaku.App;
 
 public partial class App : Application
 {
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(3) };
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -21,28 +23,31 @@ public partial class App : Application
 
         var appDirectory = AppContext.BaseDirectory;
         var settingsPath = Path.Combine(appDirectory, "settings.json");
-        AppSettings settings;
-        Uri obsUrl;
-        try
+        var configPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AtoTaku", "mediamtx.yml");
+
+        // 「開始」のたびに settings.json を読み直し、その設定で共有を作り直す。
+        ShareSession CreateSession()
         {
-            settings = AppSettings.LoadOrCreate(settingsPath);
-            obsUrl = new Uri(settings.ObsWebSocketUrl);
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show($"settings.jsonを読み込めませんでした（{settingsPath}）。\n{ex.Message}", "あと卓", MessageBoxButton.OK, MessageBoxImage.Error);
-            Shutdown(1);
-            return;
+            AppSettings settings;
+            Uri obsUrl;
+            try
+            {
+                settings = AppSettings.LoadOrCreate(settingsPath);
+                obsUrl = new Uri(settings.ObsWebSocketUrl);
+            }
+            catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException or UriFormatException)
+            {
+                throw new ShareException($"settings.jsonを読み込めませんでした（{settingsPath}）。\n{ex.Message}", ex);
+            }
+
+            return new ShareSession(
+                settings,
+                new ObsWebSocketClient(obsUrl, settings.ObsWebSocketPassword),
+                new MediaMtxServer(settings, appDirectory, configPath, Http),
+                new VlcPlayer(settings, Http),
+                TimeProvider.System);
         }
 
-        var http = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
-        var configPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AtoTaku", "mediamtx.yml");
-        var session = new ShareSession(
-            settings,
-            new ObsWebSocketClient(obsUrl, settings.ObsWebSocketPassword),
-            new MediaMtxServer(settings, appDirectory, configPath, http),
-            new VlcPlayer(settings, http),
-            TimeProvider.System);
-        new MainWindow(session, settingsPath).Show();
+        new MainWindow(CreateSession, settingsPath).Show();
     }
 }

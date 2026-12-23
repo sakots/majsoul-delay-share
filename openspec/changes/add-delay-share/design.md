@@ -59,7 +59,7 @@ OBSは遅延後のデータしかMediaMTXへ送らない。VLCには遅延済み
 
 ### 設定
 
-実行ファイルと同じフォルダの`settings.json`を読む。無ければ既定値で作る。項目はobs-websocketのURL・パスワード、遅延秒数（既定300、300未満はエラー）、MediaMTX・VLCの実行ファイルのパス、各ポート、ストリームキー。MediaMTXの設定ファイルはアプリが`%LOCALAPPDATA%\AtoTaku\mediamtx.yml`に書き出し、全てのポートを127.0.0.1に限定する。VLCのHTTPインターフェースのパスワードは起動ごとに乱数で作る。
+実行ファイルと同じフォルダの`settings.json`を「開始」のたびに読み込む（アプリ起動中に書き換えても次の開始から反映する）。無ければ既定値で作る。開始のたびに前回の`ShareSession`を破棄し、読み込んだ設定で作り直す。項目はobs-websocketのURL・パスワード、遅延秒数（既定300、300未満はエラー）、MediaMTX・VLCの実行ファイルのパス、各ポート、ストリームキー。MediaMTXの設定ファイルはアプリが`%LOCALAPPDATA%\AtoTaku\mediamtx.yml`に書き出し、全てのポートを127.0.0.1に限定する。VLCのHTTPインターフェースのパスワードは起動ごとに乱数で作る。
 
 ## Risks / Trade-offs
 
