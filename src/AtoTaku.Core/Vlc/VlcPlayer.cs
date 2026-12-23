@@ -40,6 +40,11 @@ public sealed class VlcPlayer(AppSettings settings, HttpClient http) : IPlayer
         "--marq-x=16",
         "--marq-y=12",
         "--freetype-font=Meiryo",
+
+        // 明るい場面でも読めるよう、印の下に半透明の白を敷き、文字は黒にする。
+        "--marq-color=0x000000",
+        "--freetype-background-color=0xFFFFFF",
+        "--freetype-background-opacity=160",
     ];
 
     /// <summary>status.json の state を解釈する。開いている途中などは再生中として扱わない。</summary>
