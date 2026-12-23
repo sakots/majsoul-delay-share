@@ -35,6 +35,24 @@ public partial class SettingsWindow : Window
         VlcHttpPort.Text = settings.VlcHttpPort.ToString();
     }
 
+    /// <summary>PasswordBox には伏せ字を外す機能が無いため、重ねた TextBox と値を写しながら切り替える。</summary>
+    private void OnTogglePassword(object sender, RoutedEventArgs e)
+    {
+        var show = ObsPasswordText.Visibility != Visibility.Visible;
+        if (show)
+        {
+            ObsPasswordText.Text = ObsPassword.Password;
+        }
+        else
+        {
+            ObsPassword.Password = ObsPasswordText.Text;
+        }
+
+        ObsPasswordText.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        ObsPassword.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
+        TogglePasswordButton.Content = show ? "隠す" : "表示";
+    }
+
     protected override void OnClosing(CancelEventArgs e)
     {
         e.Cancel = _installing;
@@ -57,7 +75,7 @@ public partial class SettingsWindow : Window
         {
             ObsWebSocketHost = ObsHost.Text.Trim(),
             ObsWebSocketPort = obsPort,
-            ObsWebSocketPassword = ObsPassword.Password,
+            ObsWebSocketPassword = ObsPasswordText.Visibility == Visibility.Visible ? ObsPasswordText.Text : ObsPassword.Password,
             DelaySeconds = delaySeconds,
             StreamKey = StreamKey.Text.Trim(),
             MediaMtxPath = MediaMtxPath.Text.Trim(),
