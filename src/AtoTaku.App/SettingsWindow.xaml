@@ -4,23 +4,21 @@
         Title="あと卓 設定" Icon="Assets/atotaku.ico" Width="640" SizeToContent="Height"
         ResizeMode="NoResize" WindowStartupLocation="CenterOwner">
     <Window.Resources>
-        <Style TargetType="TextBlock">
+        <!-- Fluentテーマ（App.xaml の ThemeMode）のスタイルを BasedOn で引き継ぎ、余白だけを変える。 -->
+        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="Margin" Value="0,4,12,4" />
         </Style>
-        <Style TargetType="TextBox">
+        <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
             <Setter Property="Margin" Value="0,4" />
-            <Setter Property="Padding" Value="2" />
         </Style>
-        <Style TargetType="PasswordBox">
+        <Style TargetType="PasswordBox" BasedOn="{StaticResource {x:Type PasswordBox}}">
             <Setter Property="Margin" Value="0,4" />
-            <Setter Property="Padding" Value="2" />
         </Style>
-        <Style TargetType="Button">
+        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Margin" Value="8,4,0,4" />
-            <Setter Property="Padding" Value="12,2" />
         </Style>
-        <Style TargetType="GroupBox">
+        <Style TargetType="GroupBox" BasedOn="{StaticResource {x:Type GroupBox}}">
             <Setter Property="Margin" Value="0,0,0,12" />
             <Setter Property="Padding" Value="8" />
         </Style>

@@ -18,6 +18,6 @@
         </StackPanel>
         <TextBlock Margin="0,16,0,0" TextWrapping="Wrap" FontWeight="Bold"
                    Text="VCの雑談はリアルタイムです。進行中の手牌・打牌・結果は口に出さないでください。" />
-        <TextBox x:Name="SettingsPath" Margin="0,8,0,0" Foreground="Gray" TextWrapping="Wrap" IsReadOnly="True" BorderThickness="0" Background="Transparent" />
+        <TextBox x:Name="SettingsPath" Margin="0,8,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" IsReadOnly="True" BorderThickness="0" Background="Transparent" />
     </StackPanel>
 </Window>
