@@ -1,5 +1,10 @@
 # majsoul-delay-share あと卓
 
+![Last commit](https://img.shields.io/github/last-commit/sakots/majsoul-delay-share)
+![version](https://img.shields.io/github/v/release/sakots/majsoul-delay-share)
+![Downloads](https://img.shields.io/github/downloads/sakots/majsoul-delay-share/total)
+![License](https://img.shields.io/github/license/sakots/majsoul-delay-share)
+
 ![アプリ起動イメージ](images/appImage.png)
 
 あと卓は、Discordでボイチャに入りながら王座の間などを共有（300秒のディレイが必要）するためのツールです。
