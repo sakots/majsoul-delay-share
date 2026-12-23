@@ -129,6 +129,8 @@ public sealed class VlcTests
         Assert.Contains("--sub-source=marq", args);
         Assert.Contains("--marq-marquee=遅延済み 360秒", args);
         Assert.Contains("--marq-position=6", args); // 上(4)＋右(2)
+        Assert.Contains("--marq-color=0x000000", args);
+        Assert.Contains("--freetype-background-color=0xFFFFFF", args);
         Assert.Contains("--input-title-format=あと卓 遅延済み（360秒）← これを共有", args);
     }
 
