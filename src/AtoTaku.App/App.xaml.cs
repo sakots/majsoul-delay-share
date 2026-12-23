@@ -17,9 +17,19 @@ public partial class App : Application
     /// <summary>MediaMTX（約60MB）とあと卓の更新のダウンロード用。</summary>
     private static readonly HttpClient DownloadHttp = new() { Timeout = TimeSpan.FromMinutes(10) };
 
+    private SingleInstanceLock? _instanceLock;
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        _instanceLock = SingleInstanceLock.TryAcquire(SingleInstanceLock.AppMutexName);
+        if (_instanceLock is null)
+        {
+            MessageBox.Show("あと卓はすでに起動しています。", "あと卓", MessageBoxButton.OK, MessageBoxImage.Information);
+            Shutdown();
+            return;
+        }
+
         DispatcherUnhandledException += (_, args) =>
         {
             MessageBox.Show(args.Exception.Message, "あと卓", MessageBoxButton.OK, MessageBoxImage.Error);
@@ -51,6 +61,15 @@ public partial class App : Application
         var version = typeof(App).Assembly.GetName().Version!;
         new MainWindow(CreateSession, settingsPath, appDirectory, new MediaMtxInstaller(DownloadHttp), new AppUpdater(DownloadHttp), version).Show();
     }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _instanceLock?.Dispose();
+        base.OnExit(e);
+    }
+
+    /// <summary>更新後に新しい版を起動する前に手放し、新しい版が「すでに起動しています」で終わらないようにする。</summary>
+    public static void ReleaseInstanceLock() => ((App)Current)._instanceLock?.Dispose();
 
     public static AppSettings LoadSettings(string settingsPath)
     {

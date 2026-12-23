@@ -86,6 +86,7 @@ public partial class MainWindow : Window
         base.OnClosed(e);
         if (_restartAfterClose)
         {
+            App.ReleaseInstanceLock();
             Process.Start(new ProcessStartInfo(_executablePath) { UseShellExecute = false, WorkingDirectory = _appDirectory });
         }
     }
