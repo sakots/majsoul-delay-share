@@ -1,0 +1,61 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: タグとVersionの一致を確認
+        run: |
+          version=$(dotnet msbuild src/AtoTaku.App -getProperty:Version)
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::タグ $TAG と Directory.Build.props の Version $version が一致しません"
+            exit 1
+          fi
+
+      - name: テスト
+        run: dotnet test tests/AtoTaku.Core.Tests
+
+      - name: publish
+        run: dotnet publish src/AtoTaku.App -c Release -r win-x64 --self-contained false -o publish
+
+      - name: zipとチェックサム
+        run: |
+          zip_name="AtoTaku-$TAG-win-x64.zip"
+          (cd publish && zip -r "../$zip_name" .)
+          sha256sum "$zip_name" > checksums.sha256
+          cat checksums.sha256
+
+      - name: リリースノート
+        run: |
+          awk -v tag="$TAG" '
+            /^### / { if (found) exit; if ($0 ~ " " tag "$") { found = 1; next } }
+            found { print }
+          ' changelog.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "::error::changelog.md に $TAG の節がありません"
+            exit 1
+          fi
+          cat notes.md
+
+      - name: リリースを作成
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$TAG" "AtoTaku-$TAG-win-x64.zip" checksums.sha256 --title "あと卓 $TAG" --notes-file notes.md

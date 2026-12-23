@@ -1,7 +1,7 @@
 <Window x:Class="AtoTaku.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="あと卓" Icon="Assets/atotaku.ico" Width="760" SizeToContent="Height" ResizeMode="CanMinimize">
+        Title="あと卓" Icon="Assets/atotaku.ico" Width="900" SizeToContent="Height" ResizeMode="CanMinimize">
     <StackPanel Margin="16">
         <Border x:Name="StatusPanel" CornerRadius="8" Padding="20" Background="Gray">
             <StackPanel>
@@ -10,6 +10,7 @@
             </StackPanel>
         </Border>
         <StackPanel Margin="0,16,0,0" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="UpdateButton" Content="更新を確認" Margin="0,0,12,0" Padding="24,8" Click="OnUpdateClick" />
             <Button x:Name="SettingsButton" Content="設定" Margin="0,0,12,0" Padding="24,8" Click="OnSettingsClick" />
             <Button x:Name="StartButton" Content="開始" Padding="24,8" Click="OnStartClick" />
             <Button x:Name="StopButton" Content="配信終了（残りを再生）" Margin="12,0,0,0" Padding="24,8" Click="OnStopClick" />

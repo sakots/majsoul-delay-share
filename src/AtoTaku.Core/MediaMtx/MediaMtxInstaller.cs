@@ -1,7 +1,4 @@
 using System.IO.Compression;
-using System.Net.Http.Headers;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 
 namespace AtoTaku.Core.MediaMtx;
@@ -15,6 +12,8 @@ public sealed class MediaMtxInstaller(HttpClient http)
 
     private const string ExecutableName = "mediamtx.exe";
     private const string LicenseName = "LICENSE";
+
+    private readonly GitHubDownloader _github = new(http);
 
     public static MediaMtxRelease ParseRelease(string json)
     {
@@ -46,43 +45,11 @@ public sealed class MediaMtxInstaller(HttpClient http)
         return new MediaMtxRelease(tag, zipName, zipUrl, checksumsUrl);
     }
 
-    /// <summary>「ハッシュ *ファイル名」形式のチェックサム一覧から、指定したファイルのSHA-256を小文字で返す。</summary>
-    public static string FindChecksum(string checksums, string fileName)
-    {
-        foreach (var line in checksums.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-        {
-            var parts = line.Split(' ', 2, StringSplitOptions.TrimEntries);
-            if (parts.Length == 2 && parts[1].TrimStart('*') == fileName)
-            {
-                return parts[0].ToLowerInvariant();
-            }
-        }
-
-        throw new ShareException($"チェックサムの一覧に{fileName}がありません。");
-    }
-
     /// <summary>導入したバージョン（タグ）を返す。失敗しても既存のファイルは置き換えない。</summary>
     public async Task<string> InstallAsync(string destinationDirectory, CancellationToken ct)
     {
-        MediaMtxRelease release;
-        byte[] zip;
-        string checksums;
-        try
-        {
-            release = ParseRelease(await GetStringAsync(new Uri(LatestReleaseUrl), ct));
-            zip = await GetBytesAsync(release.ZipUrl, ct);
-            checksums = await GetStringAsync(release.ChecksumsUrl, ct);
-        }
-        catch (HttpRequestException ex)
-        {
-            throw new ShareException($"GitHubに接続できませんでした。インターネットに接続しているか確認してください。（{ex.Message}）", ex);
-        }
-
-        if (Convert.ToHexStringLower(SHA256.HashData(zip)) != FindChecksum(checksums, release.ZipName))
-        {
-            throw new ShareException($"ダウンロードした{release.ZipName}のチェックサムが一致しません。導入を中止しました。");
-        }
-
+        var release = ParseRelease(await _github.GetStringAsync(new Uri(LatestReleaseUrl), ct));
+        var zip = await _github.GetVerifiedZipAsync(release.ZipUrl, release.ZipName, release.ChecksumsUrl, ct);
         Extract(zip, destinationDirectory);
         return release.Tag;
     }
@@ -113,18 +80,5 @@ public sealed class MediaMtxInstaller(HttpClient http)
             File.Delete(temporary);
             throw new ShareException($"{destination}に書き込めませんでした。MediaMTXが動いていないか、フォルダに書き込めるか確認してください。（{ex.Message}）", ex);
         }
-    }
-
-    private async Task<string> GetStringAsync(Uri url, CancellationToken ct) =>
-        Encoding.UTF8.GetString(await GetBytesAsync(url, ct));
-
-    /// <summary>GitHub APIは User-Agent の無いリクエストを拒否する。</summary>
-    private async Task<byte[]> GetBytesAsync(Uri url, CancellationToken ct)
-    {
-        using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        request.Headers.UserAgent.Add(new ProductInfoHeaderValue("AtoTaku", "1.0"));
-        using var response = await http.SendAsync(request, ct);
-        response.EnsureSuccessStatusCode();
-        return await response.Content.ReadAsByteArrayAsync(ct);
     }
 }

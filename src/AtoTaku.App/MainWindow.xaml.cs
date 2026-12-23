@@ -1,9 +1,12 @@
 using System.ComponentModel;
+using System.Diagnostics;
+using System.IO;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
 using AtoTaku.Core;
 using AtoTaku.Core.MediaMtx;
+using AtoTaku.Core.Updates;
 
 namespace AtoTaku.App;
 
@@ -13,19 +16,29 @@ public partial class MainWindow : Window
     private readonly string _settingsPath;
     private readonly string _appDirectory;
     private readonly MediaMtxInstaller _installer;
+    private readonly AppUpdater _updater;
+    private readonly Version _version;
+
+    /// <summary>更新で今のexeの名前が変わる前に控えておく、再起動に使うパス。</summary>
+    private readonly string _executablePath = Environment.ProcessPath!;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private ShareSession? _session;
     private bool _ticking;
     private bool _closing;
     private bool _disposed;
+    private bool _restartAfterClose;
 
-    public MainWindow(Func<ShareSession> createSession, string settingsPath, string appDirectory, MediaMtxInstaller installer)
+    public MainWindow(
+        Func<ShareSession> createSession, string settingsPath, string appDirectory, MediaMtxInstaller installer, AppUpdater updater, Version version)
     {
         InitializeComponent();
         _createSession = createSession;
         _settingsPath = settingsPath;
         _appDirectory = appDirectory;
         _installer = installer;
+        _updater = updater;
+        _version = version;
+        Title = $"あと卓 v{version.ToString(3)}";
         SettingsPath.Text = $"設定: {settingsPath}";
         _timer.Tick += OnTick;
         _timer.Start();
@@ -65,6 +78,16 @@ public partial class MainWindow : Window
         // 後片付けが同期的に終わると、まだ Closing の処理中なので Close() は例外になる。処理が終わってから閉じ直す。
         _disposed = true;
         _ = Dispatcher.InvokeAsync(Close);
+    }
+
+    /// <summary>更新を適用した後は、閉じ終えてから新しい版を起動する。</summary>
+    protected override void OnClosed(EventArgs e)
+    {
+        base.OnClosed(e);
+        if (_restartAfterClose)
+        {
+            Process.Start(new ProcessStartInfo(_executablePath) { UseShellExecute = false, WorkingDirectory = _appDirectory });
+        }
     }
 
     private async void OnTick(object? sender, EventArgs e)
@@ -163,6 +186,60 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>
+    /// 新しい版があれば確認を取り、ダウンロード・検証してファイルを置き換え、再起動する。
+    /// 失敗したときは理由を表示して今の版のまま続ける。
+    /// </summary>
+    private async void OnUpdateClick(object sender, RoutedEventArgs e)
+    {
+        UpdateButton.IsEnabled = false;
+        SettingsButton.IsEnabled = false;
+        StartButton.IsEnabled = false;
+        _ticking = true;
+        try
+        {
+            if (_session is not null)
+            {
+                await _session.DisposeAsync();
+                _session = null;
+            }
+
+            var release = await _updater.CheckAsync(_version, CancellationToken.None);
+            if (release is null)
+            {
+                MessageBox.Show(this, $"最新版（v{_version.ToString(3)}）を使っています。", "あと卓", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            var notes = release.Notes.Length > 800 ? release.Notes[..800] + "…" : release.Notes;
+            if (MessageBox.Show(
+                    this,
+                    $"新しい版 {release.Tag} があります（今は v{_version.ToString(3)}）。\nダウンロードして、あと卓を再起動して更新しますか？\n\n{notes}",
+                    "あと卓 更新", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.Yes) != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            var staging = Path.Combine(_appDirectory, "update");
+            await _updater.DownloadAsync(release, staging, CancellationToken.None);
+            AppUpdater.Apply(staging, _appDirectory);
+            _restartAfterClose = true;
+            Close();
+        }
+        catch (ShareException ex)
+        {
+            MessageBox.Show(this, ex.Message, "あと卓 更新", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            _ticking = false;
+            if (!_restartAfterClose)
+            {
+                Render(TryCreateSession() ?? _session!.Status);
+            }
+        }
+    }
+
     private async void OnStopClick(object sender, RoutedEventArgs e)
     {
         StopButton.IsEnabled = false;
@@ -219,6 +296,7 @@ public partial class MainWindow : Window
         });
         StartButton.IsEnabled = Phase is SharePhase.Idle or SharePhase.Finished or SharePhase.Aborted or SharePhase.Error;
         SettingsButton.IsEnabled = StartButton.IsEnabled;
+        UpdateButton.IsEnabled = StartButton.IsEnabled;
         StopButton.IsEnabled = Phase == SharePhase.Running;
         AbortButton.IsEnabled = _session is { IsPlaybackInProgress: true };
     }
