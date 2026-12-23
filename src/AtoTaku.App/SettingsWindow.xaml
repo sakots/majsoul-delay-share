@@ -1,0 +1,110 @@
+<Window x:Class="AtoTaku.App.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="あと卓 設定" Icon="Assets/atotaku.ico" Width="640" SizeToContent="Height"
+        ResizeMode="NoResize" WindowStartupLocation="CenterOwner">
+    <Window.Resources>
+        <Style TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,4,12,4" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Margin" Value="0,4" />
+            <Setter Property="Padding" Value="2" />
+        </Style>
+        <Style TargetType="PasswordBox">
+            <Setter Property="Margin" Value="0,4" />
+            <Setter Property="Padding" Value="2" />
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Margin" Value="8,4,0,4" />
+            <Setter Property="Padding" Value="12,2" />
+        </Style>
+        <Style TargetType="GroupBox">
+            <Setter Property="Margin" Value="0,0,0,12" />
+            <Setter Property="Padding" Value="8" />
+        </Style>
+    </Window.Resources>
+    <StackPanel Margin="16">
+        <GroupBox Header="OBS（WebSocketサーバー）">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="140" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition /><RowDefinition /><RowDefinition />
+                </Grid.RowDefinitions>
+                <TextBlock Text="ホスト" />
+                <TextBox x:Name="ObsHost" Grid.Column="1" />
+                <TextBlock Grid.Row="1" Text="ポート" />
+                <TextBox x:Name="ObsPort" Grid.Row="1" Grid.Column="1" Width="100" HorizontalAlignment="Left" />
+                <TextBlock Grid.Row="2" Text="パスワード" />
+                <PasswordBox x:Name="ObsPassword" Grid.Row="2" Grid.Column="1" />
+            </Grid>
+        </GroupBox>
+        <GroupBox Header="共有">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="140" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition /><RowDefinition />
+                </Grid.RowDefinitions>
+                <TextBlock Text="遅延秒数（300以上）" />
+                <TextBox x:Name="DelaySeconds" Grid.Column="1" Width="100" HorizontalAlignment="Left" />
+                <TextBlock Grid.Row="1" Text="ストリームキー" />
+                <TextBox x:Name="StreamKey" Grid.Row="1" Grid.Column="1" />
+            </Grid>
+        </GroupBox>
+        <GroupBox Header="ツールの場所">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="140" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                </Grid.RowDefinitions>
+                <TextBlock Text="MediaMTX" />
+                <TextBox x:Name="MediaMtxPath" Grid.Column="1" />
+                <Button Grid.Column="2" Content="参照…" Click="OnBrowseMediaMtx" />
+                <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal">
+                    <Button x:Name="InstallButton" Margin="0,4" Content="MediaMTXを導入" Click="OnInstallMediaMtx" />
+                    <TextBlock x:Name="InstallStatus" Margin="12,4,0,4" TextWrapping="Wrap" MaxWidth="320" />
+                </StackPanel>
+                <TextBlock Grid.Row="2" Text="VLC" />
+                <TextBox x:Name="VlcPath" Grid.Row="2" Grid.Column="1" />
+                <Button Grid.Row="2" Grid.Column="2" Content="参照…" Click="OnBrowseVlc" />
+            </Grid>
+        </GroupBox>
+        <GroupBox Header="このPC内で使うポート">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="140" />
+                    <ColumnDefinition Width="100" />
+                    <ColumnDefinition Width="40" />
+                    <ColumnDefinition Width="140" />
+                    <ColumnDefinition Width="100" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition /><RowDefinition />
+                </Grid.RowDefinitions>
+                <TextBlock Text="RTMP" />
+                <TextBox x:Name="RtmpPort" Grid.Column="1" />
+                <TextBlock Grid.Column="3" Text="RTSP" />
+                <TextBox x:Name="RtspPort" Grid.Column="4" />
+                <TextBlock Grid.Row="1" Text="MediaMTX API" />
+                <TextBox x:Name="MediaMtxApiPort" Grid.Row="1" Grid.Column="1" />
+                <TextBlock Grid.Row="1" Grid.Column="3" Text="VLC HTTP" />
+                <TextBox x:Name="VlcHttpPort" Grid.Row="1" Grid.Column="4" />
+            </Grid>
+        </GroupBox>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="SaveButton" Content="保存" IsDefault="True" Padding="24,6" Click="OnSave" />
+            <Button x:Name="CancelButton" Content="キャンセル" IsCancel="True" Padding="24,6" />
+        </StackPanel>
+    </StackPanel>
+</Window>

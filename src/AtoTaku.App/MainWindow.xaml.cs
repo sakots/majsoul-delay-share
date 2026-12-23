@@ -3,21 +3,28 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
 using AtoTaku.Core;
+using AtoTaku.Core.MediaMtx;
 
 namespace AtoTaku.App;
 
 public partial class MainWindow : Window
 {
     private readonly Func<ShareSession> _createSession;
+    private readonly string _settingsPath;
+    private readonly string _appDirectory;
+    private readonly MediaMtxInstaller _installer;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private ShareSession? _session;
     private bool _ticking;
     private bool _disposed;
 
-    public MainWindow(Func<ShareSession> createSession, string settingsPath)
+    public MainWindow(Func<ShareSession> createSession, string settingsPath, string appDirectory, MediaMtxInstaller installer)
     {
         InitializeComponent();
         _createSession = createSession;
+        _settingsPath = settingsPath;
+        _appDirectory = appDirectory;
+        _installer = installer;
         SettingsPath.Text = $"設定: {settingsPath}";
         _timer.Tick += OnTick;
         _timer.Start();
@@ -111,6 +118,42 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>
+    /// 残っているMediaMTX・VLCを止めてから設定画面を開き（mediamtx.exe を置き換えられるように）、閉じたら設定を読み直す。
+    /// </summary>
+    private async void OnSettingsClick(object sender, RoutedEventArgs e)
+    {
+        SettingsButton.IsEnabled = false;
+        StartButton.IsEnabled = false;
+        _ticking = true;
+        try
+        {
+            if (_session is not null)
+            {
+                await _session.DisposeAsync();
+                _session = null;
+            }
+
+            AppSettings settings;
+            try
+            {
+                settings = App.LoadSettings(_settingsPath);
+            }
+            catch (ShareException ex)
+            {
+                MessageBox.Show(this, $"{ex.Message}\n既定値で設定画面を開きます。", "あと卓", MessageBoxButton.OK, MessageBoxImage.Warning);
+                settings = new AppSettings();
+            }
+
+            new SettingsWindow(settings, _settingsPath, _appDirectory, _installer) { Owner = this }.ShowDialog();
+            Render(TryCreateSession() ?? _session!.Status);
+        }
+        finally
+        {
+            _ticking = false;
+        }
+    }
+
     private async void OnStopClick(object sender, RoutedEventArgs e)
     {
         StopButton.IsEnabled = false;
@@ -141,6 +184,7 @@ public partial class MainWindow : Window
             _ => Color.FromRgb(0x5F, 0x63, 0x68),
         });
         StartButton.IsEnabled = Phase is SharePhase.Idle or SharePhase.Finished or SharePhase.Error;
+        SettingsButton.IsEnabled = StartButton.IsEnabled;
         StopButton.IsEnabled = Phase == SharePhase.Running;
     }
 }
