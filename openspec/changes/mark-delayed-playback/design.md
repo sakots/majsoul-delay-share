@@ -18,6 +18,8 @@ VLC 3.0のQtの画面は、再生中は`--input-title-format`（既定`$Z`）で
 
 VLCの起動オプションで`--sub-source=marq`を使い、`--marq-marquee=遅延済み <秒>秒`、`--marq-position=6`（上と右の組み合わせで右上）、小さめの文字（`--marq-size=24`）、半透明（`--marq-opacity=200`）、端からの余白（`--marq-x`・`--marq-y`）を指定する。日本語が表示できるよう、Windowsに標準で入っているメイリオを`--freetype-font=Meiryo`で指定する。
 
+明るい場面で白い文字が読みにくかったため、印の下に半透明の白（`--freetype-background-color=0xFFFFFF`、`--freetype-background-opacity=160`）を敷き、文字を黒（`--marq-color=0x000000`）にする。`freetype-background-*`はVLCが描く文字すべての既定の背景だが、あと卓のVLCは字幕を使わないため影響しない。
+
 - VLCが再生する映像だけに重ねるので、OBSに取り込む元の映像と遅延の経路には影響しない。
 - 代替案: OBSの側で文字を重ねる案は、遅延前の元の映像にも印が付き、雀魂のウィンドウとの区別に使えなくなるため採らない。
 
