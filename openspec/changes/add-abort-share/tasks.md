@@ -6,13 +6,13 @@
 
 ## 2. 今すぐ終了
 
-- [ ] 2.1 `IObsClient`に遅延バッファを捨てる停止を加え、偽のOBSサーバーで`TriggerHotkeyByName`（`OBSBasic.ForceStopStreaming`）を送ることをテストしてから実装し、テストが通ることを確認する
-- [ ] 2.2 `ShareSession`の今すぐ終了（共有中・終局後の再生中で受け付ける、OBSの停止失敗時は何も閉じない、終了後の表示）をテストしてから実装し、テストが通ることを確認する
-- [ ] 2.3 `MainWindow`にボタンと確認を追加し、`dotnet build`が通ることを確認する
+- [x] 2.1 `IObsClient`に遅延バッファを捨てる停止を加え、偽のOBSサーバーで`TriggerHotkeyByName`（`OBSBasic.ForceStopStreaming`）を送ることをテストしてから実装し、テストが通ることを確認する
+- [x] 2.2 `ShareSession`の今すぐ終了（共有中・終局後の再生中で受け付ける、OBSの停止失敗時は何も閉じない、終了後の表示）をテストしてから実装し、テストが通ることを確認する
+- [x] 2.3 `MainWindow`にボタンと確認を追加し、`dotnet build`が通ることを確認する
 
 ## 3. 最終確認
 
-- [ ] 3.1 `changelog.md`に更新履歴を追記し、全テストとビルドが通ることを確認する
+- [x] 3.1 `changelog.md`に更新履歴を追記し、全テストとビルドが通ることを確認する
 
 ## Workflow follow-up
 
