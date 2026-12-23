@@ -16,6 +16,7 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private ShareSession? _session;
     private bool _ticking;
+    private bool _closing;
     private bool _disposed;
 
     public MainWindow(Func<ShareSession> createSession, string settingsPath, string appDirectory, MediaMtxInstaller installer)
@@ -41,6 +42,11 @@ public partial class MainWindow : Window
         }
 
         e.Cancel = true;
+        if (_closing)
+        {
+            return;
+        }
+
         if (_session is { IsPlaybackInProgress: true } && MessageBox.Show(
                 "まだ共有の再生中です。閉じるとVLCも閉じるため、視聴者は最後まで見られません。閉じますか？",
                 "あと卓", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
@@ -48,14 +54,17 @@ public partial class MainWindow : Window
             return;
         }
 
+        _closing = true;
+        IsEnabled = false;
         _timer.Stop();
         if (_session is not null)
         {
             await _session.DisposeAsync();
         }
 
+        // 後片付けが同期的に終わると、まだ Closing の処理中なので Close() は例外になる。処理が終わってから閉じ直す。
         _disposed = true;
-        Close();
+        _ = Dispatcher.InvokeAsync(Close);
     }
 
     private async void OnTick(object? sender, EventArgs e)
