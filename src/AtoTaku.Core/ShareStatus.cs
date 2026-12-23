@@ -50,4 +50,4 @@ public sealed record ShareSnapshot(
     string? ErrorMessage);
 
 /// <summary>利用者に見せるメッセージを持つ例外。</summary>
-public sealed class ShareException(string message, Exception? inner = null) : Exception(message, inner);
+public class ShareException(string message, Exception? inner = null) : Exception(message, inner);
