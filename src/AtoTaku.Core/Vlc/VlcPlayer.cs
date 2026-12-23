@@ -22,6 +22,7 @@ public sealed class VlcPlayer(AppSettings settings, HttpClient http) : IPlayer
         $"--http-password={httpPassword}",
         "--qt-minimal-view",
         "--no-qt-privacy-ask",
+        "--no-qt-error-dialogs",
         "--no-video-title-show",
         "--rtsp-tcp",
         "--network-caching=1000",

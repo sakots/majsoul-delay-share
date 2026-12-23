@@ -117,6 +117,7 @@ public sealed class VlcTests
         Assert.Contains("--http-port=8090", args);
         Assert.Contains("--http-password=pw", args);
         Assert.Contains("--rtsp-tcp", args);
+        Assert.Contains("--no-qt-error-dialogs", args);
     }
 
     [Theory]
