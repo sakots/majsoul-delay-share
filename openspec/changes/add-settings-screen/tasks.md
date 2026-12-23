@@ -14,12 +14,12 @@
 
 ## 4. 画面
 
-- [ ] 4.1 `SettingsWindow`（全項目の編集・ファイル選択・検証・保存・MediaMTXの導入）と`MainWindow`の「設定」ボタンを実装し、`dotnet build`が通ることを確認する
+- [x] 4.1 `SettingsWindow`（全項目の編集・ファイル選択・検証・保存・MediaMTXの導入）と`MainWindow`の「設定」ボタンを実装し、`dotnet build`が通ることを確認する
 
 ## 5. 最終確認
 
-- [ ] 5.1 `changelog.md`に更新履歴を追記する
-- [ ] 5.2 全テストとビルドが通り、資料とコードに矛盾や不要なコードがないことを確認する
+- [x] 5.1 `changelog.md`に更新履歴を追記する
+- [x] 5.2 全テストとビルドが通り、資料とコードに矛盾や不要なコードがないことを確認する
 
 ## Workflow follow-up
 
