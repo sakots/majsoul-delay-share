@@ -1,7 +1,7 @@
 # mediamtx-setup Specification
 
 ## Purpose
-MediaMTXを手作業でダウンロード・展開・配置せずに、設定画面のボタン1つで使える状態にする。
+遅延済みストリームの中継に使うMediaMTXを、手作業でダウンロード・展開・配置しなくても、あと卓の設定画面のボタン1つで安全に使える状態にする。
 
 ## Requirements
 
