@@ -1,5 +1,7 @@
 # majsoul-delay-share あと卓
 
+![アプリ起動イメージ](images/appImage.png)
+
 あと卓は、Discordでボイチャに入りながら王座の間などを共有（300秒のディレイが必要）するためのツールです。
 
 ## しくみ
