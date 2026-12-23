@@ -92,6 +92,7 @@ OBS（雀魂のウィンドウ＋雀魂アプリの音声。配信遅延300秒�
 ```sh
 dotnet test tests/AtoTaku.Core.Tests
 dotnet build AtoTaku.slnx
+dotnet publish src/AtoTaku.App -c Release -r win-x64 --self-contained false
 ```
 
 Linuxでも`EnableWindowsTargeting`によりWPFの画面をビルドできます（実行はWindowsのみ）。
