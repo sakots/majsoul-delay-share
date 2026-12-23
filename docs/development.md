@@ -77,6 +77,24 @@ openspec archive "<変更名>" -y    # Windowsで確かめた後、仕様に反�
 
 Emojiは[gitmoji](https://gitmoji.dev/)などから選びます。
 
+## リリース
+
+版の番号はリポジトリ直下の`Directory.Build.props`の`Version`で管理します。
+
+1. ブランチで`Version`を上げ、changelogに`### [YYYY/MM/DD] vX.Y.Z`の節を書いて、PRをマージします。
+2. mainで`vX.Y.Z`のタグを付けてpushします。
+
+   ```sh
+   git tag vX.Y.Z
+   git push origin vX.Y.Z
+   ```
+
+3. GitHub Actionsの`release`ワークフローが、テスト、タグと`Version`の一致の確認、Windows向けのpublishを行い、次のファイルを付けたリリースを作ります。リリースノートはchangelogのその版の節です。
+   - `AtoTaku-vX.Y.Z-win-x64.zip`
+   - `checksums.sha256`
+
+あと卓の「更新を確認」は、このリリースのzipとチェックサムを使います。ファイル名を変えると更新できなくなるので注意してください。
+
 ## 更新履歴
 
 利用者に見える変更をしたら、[changelog.md](../changelog.md)に追記します。

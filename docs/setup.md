@@ -10,7 +10,14 @@
 - [MediaMTX](https://github.com/bluenviron/mediamtx)（あと卓の設定画面から導入できます）
 - [VLC media player](https://www.videolan.org/vlc/) 3.x
 
-## 1. MediaMTXとVLC
+## 1. あと卓
+
+[リリース](https://github.com/sakots/majsoul-delay-share/releases/latest)から`AtoTaku-vX.Y.Z-win-x64.zip`をダウンロードし、書き込めるフォルダ（例: `C:\Users\<名前>\AtoTaku`）に展開します。`AtoTaku.App.exe`を起動します。
+
+- `C:\Program Files`の下には置かないでください。あと卓は自分のフォルダに`settings.json`を書き、更新でファイルを置き換えるため、書き込めるフォルダが必要です。
+- 2回目からは、あと卓の「更新を確認」で新しい版に更新できます（[使い方](usage.md#あと卓の更新)）。
+
+## 2. MediaMTXとVLC
 
 ### MediaMTX
 
@@ -24,7 +31,7 @@
 
 通常どおりインストールします。既定の場所は`C:\Program Files\VideoLAN\VLC\vlc.exe`です。別の場所に入れた場合は、設定画面の「VLCの場所」を変えます。
 
-## 2. OBS
+## 3. OBS
 
 1. 「プロファイル」→「新規」で、共有専用のプロファイルを作ります。
    - あと卓は開始のたびに、今選んでいるプロファイルの配信先と配信遅延を書き換えます。ふだんの配信に使うプロファイルとは分けてください。
@@ -56,7 +63,7 @@
 > [!NOTE]
 > 実況の声は対局と同じだけ遅れるので、手牌などの情報が早く伝わることはありません。早く伝わってしまうのは、これまでどおりDiscordでその場で話した内容です。
 
-## 3. あと卓の設定
+## 4. あと卓の設定
 
 あと卓の「設定」を押すと設定画面が開きます。少なくとも、OBSのWebSocketのパスワードを入れて「保存」を押してください。
 
