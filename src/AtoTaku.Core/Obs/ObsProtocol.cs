@@ -59,13 +59,21 @@ public static class ObsProtocol
         var status = d.GetProperty("requestStatus");
         if (!status.GetProperty("result").GetBoolean())
         {
-            var comment = status.TryGetProperty("comment", out var c) ? c.GetString() : $"code {status.GetProperty("code").GetInt32()}";
-            throw new ShareException($"OBSの操作（{d.GetProperty("requestType").GetString()}）に失敗しました: {comment}");
+            throw new ObsRequestException(
+                d.GetProperty("requestType").GetString()!,
+                status.GetProperty("code").GetInt32(),
+                status.TryGetProperty("comment", out var c) ? c.GetString() : null);
         }
 
         responseData = d.TryGetProperty("responseData", out var data) ? data.Clone() : default;
         return true;
     }
+
+    /// <summary>GetOutputList の応答から、OBSの画面側が作る配信用の出力の名前を探す。</summary>
+    public static string? FindStreamOutputName(JsonElement responseData) =>
+        responseData.GetProperty("outputs").EnumerateArray()
+            .Select(output => output.GetProperty("outputName").GetString())
+            .FirstOrDefault(name => name is "simple_stream" or "adv_stream");
 
     /// <summary>GetProfileParameter の応答から値を取り出す。未設定なら既定値を使う。</summary>
     public static string? ParameterValue(JsonElement responseData) =>

@@ -62,7 +62,31 @@ public sealed class ObsWebSocketClient(Uri url, string password) : IObsClient
 
     public Task StartStreamAsync(CancellationToken ct) => RequestAsync("StartStream", null, ct);
 
-    public Task StopStreamAsync(CancellationToken ct) => RequestAsync("StopStream", null, ct);
+    public async Task StopStreamAsync(CancellationToken ct)
+    {
+        try
+        {
+            await RequestAsync("StopStream", null, ct);
+        }
+        catch (ObsRequestException ex) when (ex.Code == ObsRequestException.OutputNotRunning)
+        {
+            // 遅延バッファをためている間は、OBSの画面側がまだ配信中と見なさず StopStream が失敗する。
+            // OBSの「配信終了」ボタンと同じく配信用の出力を直接止める（遅延バッファは捨てずに流し切る）。
+            // 出力が無いか止まっていれば、止めるものは無い。
+            if (ObsProtocol.FindStreamOutputName(await RequestAsync("GetOutputList", null, ct)) is not { } outputName)
+            {
+                return;
+            }
+
+            try
+            {
+                await RequestAsync("StopOutput", new { outputName }, ct);
+            }
+            catch (ObsRequestException stop) when (stop.Code == ObsRequestException.OutputNotRunning)
+            {
+            }
+        }
+    }
 
     public async ValueTask DisposeAsync()
     {
