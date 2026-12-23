@@ -40,7 +40,13 @@
                 <TextBlock Grid.Row="1" Text="ポート" />
                 <TextBox x:Name="ObsPort" Grid.Row="1" Grid.Column="1" Width="100" HorizontalAlignment="Left" />
                 <TextBlock Grid.Row="2" Text="パスワード" />
-                <PasswordBox x:Name="ObsPassword" Grid.Row="2" Grid.Column="1" />
+                <DockPanel Grid.Row="2" Grid.Column="1">
+                    <Button x:Name="TogglePasswordButton" DockPanel.Dock="Right" Content="表示" Click="OnTogglePassword" />
+                    <Grid>
+                        <PasswordBox x:Name="ObsPassword" />
+                        <TextBox x:Name="ObsPasswordText" Visibility="Collapsed" />
+                    </Grid>
+                </DockPanel>
             </Grid>
         </GroupBox>
         <GroupBox Header="共有">
