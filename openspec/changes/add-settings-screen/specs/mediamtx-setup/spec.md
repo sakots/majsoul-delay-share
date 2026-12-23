@@ -7,7 +7,7 @@ MediaMTXを手作業でダウンロード・展開・配置せずに、設定画
 ## ADDED Requirements
 
 ### Requirement: ボタン1つでMediaMTXを導入する
-設定画面の「MediaMTXを導入」を押すと、システムはMediaMTXの最新リリースからこのPCのCPUに合ったWindows版のzipをダウンロードし、`mediamtx.exe`をアプリのフォルダの`tools\mediamtx\`に置き、設定画面のMediaMTXの場所をそのパスにしなければならない（SHALL）。既に置かれている場合は上書きする。
+設定画面の「MediaMTXを導入」を押すと、システムはMediaMTXの最新リリースからWindows版（amd64）のzipをダウンロードし、`mediamtx.exe`をアプリのフォルダの`tools\mediamtx\`に置き、設定画面のMediaMTXの場所をそのパスにしなければならない（SHALL）。既に置かれている場合は上書きする。
 
 #### Scenario: 導入に成功する
 - **WHEN** 「MediaMTXを導入」を押し、ダウンロードと展開が成功する

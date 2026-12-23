@@ -33,7 +33,7 @@
 
 ### MediaMTXの導入
 
-- `MediaMtxInstaller`がGitHub APIの`repos/bluenviron/mediamtx/releases/latest`を読み、`mediamtx_{tag}_windows_{amd64|arm64}.zip`と`checksums.sha256`の資産を探す。CPUは`RuntimeInformation.OSArchitecture`で判定する。
+- `MediaMtxInstaller`がGitHub APIの`repos/bluenviron/mediamtx/releases/latest`を読み、`mediamtx_{tag}_windows_amd64.zip`と`checksums.sha256`の資産を探す。MediaMTXはWindows版をamd64しか配布していない（arm64版Windowsではエミュレーションで動く）。
 - zipをメモリに読み込み、`checksums.sha256`の該当行のSHA-256と照合してから展開する。展開は一時ファイルに書いてから置き換え、途中で失敗しても既存の`mediamtx.exe`を壊さない。MITライセンスの`LICENSE`も同じフォルダに置く。
 - 置き場所は常にアプリのフォルダの`tools\mediamtx\mediamtx.exe`とし、設定画面のMediaMTXの場所を既定の相対パスにする（利用者が別の場所を指定していても、書き込み権限のある既定の場所に導入する）。
 - 監視用の`HttpClient`はタイムアウト3秒なので、導入には別のタイムアウトの長い`HttpClient`を使う。GitHub APIのために`User-Agent`を付ける。
