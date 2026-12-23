@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AtoTaku.App/AtoTaku.App.csproj" />
+    <Project Path="src/AtoTaku.Core/AtoTaku.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AtoTaku.Core.Tests/AtoTaku.Core.Tests.csproj" />
+  </Folder>
+</Solution>

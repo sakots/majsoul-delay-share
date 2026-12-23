@@ -3,7 +3,7 @@
 ## 1. 準備
 
 - [x] 1.1 READMEに準備・使い方・動作確認の手順を書き、proposal・specs・designと矛盾しないことを確認する
-- [ ] 1.2 ソリューション（`AtoTaku.slnx`）と`AtoTaku.Core`・`AtoTaku.App`・`AtoTaku.Core.Tests`の各プロジェクトを作り、`dotnet build`が通ることを確認する
+- [x] 1.2 ソリューション（`AtoTaku.slnx`）と`AtoTaku.Core`・`AtoTaku.App`・`AtoTaku.Core.Tests`の各プロジェクトを作り、`dotnet build`が通ることを確認する
 
 ## 2. 状態判定と共有の制御
 
