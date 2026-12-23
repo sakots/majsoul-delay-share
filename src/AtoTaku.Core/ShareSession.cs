@@ -77,6 +77,22 @@ public sealed class ShareSession(AppSettings settings, IObsClient obs, IMediaSer
         SetPhase(SharePhase.Stopping);
     }
 
+    /// <summary>
+    /// 遅延バッファの残りを捨てて今すぐ終える。OBSを止められなければ例外にし、VLC・MediaMTXは閉じずに共有を続ける。
+    /// </summary>
+    public async Task AbortAsync(CancellationToken ct)
+    {
+        if (!IsPlaybackInProgress)
+        {
+            return;
+        }
+
+        await obs.ForceStopStreamAsync(ct);
+        player.Close();
+        media.Stop();
+        SetPhase(SharePhase.Aborted);
+    }
+
     public async Task<ShareStatus> TickAsync(CancellationToken ct)
     {
         if (!IsPlaybackInProgress)

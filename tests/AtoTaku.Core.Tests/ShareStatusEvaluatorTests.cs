@@ -107,6 +107,16 @@ public sealed class ShareStatusEvaluatorTests
     }
 
     [Fact]
+    public void Aborted_ShowsFinishedWithoutRemainingPlayback()
+    {
+        var status = ShareStatusEvaluator.Evaluate(Running() with { Phase = SharePhase.Aborted });
+
+        Assert.Equal(ShareStatusKind.Finished, status.Kind);
+        Assert.Equal("共有終了", status.Title);
+        Assert.Contains("残りを再生せずに", status.Message);
+    }
+
+    [Fact]
     public void Error_ShowsMessage()
     {
         var status = ShareStatusEvaluator.Evaluate(Running() with { Phase = SharePhase.Error, ErrorMessage = "OBSに接続できません。" });

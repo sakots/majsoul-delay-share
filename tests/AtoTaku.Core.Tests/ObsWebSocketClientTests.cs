@@ -103,6 +103,17 @@ public sealed class ObsWebSocketClientTests
         Assert.Equal(["StopStream"], _requests);
     }
 
+    [Fact]
+    public async Task ForceStopStream_TriggersObsDiscardDelayStop()
+    {
+        await using var obs = new FakeObsServer(_requests, (_, _) => Ok());
+        await using var client = new ObsWebSocketClient(obs.Url, Password);
+
+        await client.ForceStopStreamAsync(CancellationToken.None);
+
+        Assert.Equal(["TriggerHotkeyByName:OBSBasic.ForceStopStreaming"], _requests);
+    }
+
     private static (bool Ok, int Code, object? Data) Ok(object? data = null) => (true, 100, data);
 
     private static (bool Ok, int Code, object? Data) Fail(int code) => (false, code, null);
@@ -157,7 +168,12 @@ public sealed class ObsWebSocketClientTests
                     var d = message.RootElement.GetProperty("d");
                     var type = d.GetProperty("requestType").GetString()!;
                     var data = d.GetProperty("requestData");
-                    requests.Add(type == "StopOutput" ? $"{type}:{data.GetProperty("outputName").GetString()}" : type);
+                    requests.Add(type switch
+                    {
+                        "StopOutput" => $"{type}:{data.GetProperty("outputName").GetString()}",
+                        "TriggerHotkeyByName" => $"{type}:{data.GetProperty("hotkeyName").GetString()}",
+                        _ => type,
+                    });
                     var (ok, code, responseData) = respond(type, data);
                     await SendAsync(ws, new
                     {

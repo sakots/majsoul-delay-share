@@ -8,6 +8,9 @@ public enum SharePhase
     Running,
     Stopping,
     Finished,
+
+    /// <summary>「今すぐ終了」で遅延バッファの残りを捨てて終えた。</summary>
+    Aborted,
     Error,
 }
 
