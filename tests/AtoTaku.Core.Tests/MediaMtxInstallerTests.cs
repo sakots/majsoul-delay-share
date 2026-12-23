@@ -1,6 +1,4 @@
 using System.IO.Compression;
-using System.Net;
-using System.Security.Cryptography;
 using System.Text;
 using AtoTaku.Core.MediaMtx;
 
@@ -51,17 +49,17 @@ public sealed class MediaMtxInstallerTests : IDisposable
     {
         var checksums = $"aaaa *mediamtx_v1.23.0_linux_amd64.tar.gz\nBBBB *{ZipName}\n";
 
-        Assert.Equal("bbbb", MediaMtxInstaller.FindChecksum(checksums, ZipName));
-        Assert.Throws<ShareException>(() => MediaMtxInstaller.FindChecksum(checksums, "other.zip"));
+        Assert.Equal("bbbb", GitHubDownloader.FindChecksum(checksums, ZipName));
+        Assert.Throws<ShareException>(() => GitHubDownloader.FindChecksum(checksums, "other.zip"));
     }
 
     [Fact]
     public async Task Install_PlacesExecutableAndLicense()
     {
-        var zip = CreateZip(("mediamtx.exe", "new exe"), ("mediamtx.yml", "yml"), ("LICENSE", "MIT"));
+        var zip = TestDownloads.CreateZip(("mediamtx.exe", "new exe"), ("mediamtx.yml", "yml"), ("LICENSE", "MIT"));
         File.WriteAllText(Path.Combine(_dir, "mediamtx.exe"), "old exe");
 
-        var tag = await CreateInstaller(zip, Sha256(zip)).InstallAsync(_dir, CancellationToken.None);
+        var tag = await CreateInstaller(zip, TestDownloads.Sha256(zip)).InstallAsync(_dir, CancellationToken.None);
 
         Assert.Equal("v1.23.0", tag);
         Assert.Equal("new exe", File.ReadAllText(Path.Combine(_dir, "mediamtx.exe")));
@@ -72,7 +70,7 @@ public sealed class MediaMtxInstallerTests : IDisposable
     [Fact]
     public async Task Install_KeepsExistingExecutableWhenChecksumMismatches()
     {
-        var zip = CreateZip(("mediamtx.exe", "tampered"));
+        var zip = TestDownloads.CreateZip(("mediamtx.exe", "tampered"));
         File.WriteAllText(Path.Combine(_dir, "mediamtx.exe"), "old exe");
 
         var ex = await Assert.ThrowsAsync<ShareException>(
@@ -85,10 +83,10 @@ public sealed class MediaMtxInstallerTests : IDisposable
     [Fact]
     public async Task Install_KeepsExistingExecutableWhenZipHasNoExecutable()
     {
-        var zip = CreateZip(("LICENSE", "MIT"));
+        var zip = TestDownloads.CreateZip(("LICENSE", "MIT"));
         File.WriteAllText(Path.Combine(_dir, "mediamtx.exe"), "old exe");
 
-        await Assert.ThrowsAsync<ShareException>(() => CreateInstaller(zip, Sha256(zip)).InstallAsync(_dir, CancellationToken.None));
+        await Assert.ThrowsAsync<ShareException>(() => CreateInstaller(zip, TestDownloads.Sha256(zip)).InstallAsync(_dir, CancellationToken.None));
 
         Assert.Equal("old exe", File.ReadAllText(Path.Combine(_dir, "mediamtx.exe")));
         Assert.False(File.Exists(Path.Combine(_dir, "LICENSE")));
@@ -97,7 +95,7 @@ public sealed class MediaMtxInstallerTests : IDisposable
     [Fact]
     public async Task Install_ReportsNetworkFailure()
     {
-        var installer = new MediaMtxInstaller(new HttpClient(new StubHandler(_ => throw new HttpRequestException("offline"))));
+        var installer = new MediaMtxInstaller(new HttpClient(new TestDownloads.StubHandler(_ => throw new HttpRequestException("offline"))));
 
         var ex = await Assert.ThrowsAsync<ShareException>(() => installer.InstallAsync(_dir, CancellationToken.None));
 
@@ -105,34 +103,11 @@ public sealed class MediaMtxInstallerTests : IDisposable
     }
 
     private static MediaMtxInstaller CreateInstaller(byte[] zip, string checksum) =>
-        new(new HttpClient(new StubHandler(request => request.RequestUri!.ToString() switch
+        new(new HttpClient(new TestDownloads.StubHandler(request => request.RequestUri!.ToString() switch
         {
             MediaMtxInstaller.LatestReleaseUrl => Encoding.UTF8.GetBytes(ReleaseJson),
             ZipUrl => zip,
             ChecksumsUrl => Encoding.UTF8.GetBytes($"{checksum} *{ZipName}\n"),
             var url => throw new InvalidOperationException(url),
         })));
-
-    private static string Sha256(byte[] data) => Convert.ToHexStringLower(SHA256.HashData(data));
-
-    private static byte[] CreateZip(params (string Name, string Content)[] entries)
-    {
-        using var stream = new MemoryStream();
-        using (var archive = new ZipArchive(stream, ZipArchiveMode.Create))
-        {
-            foreach (var (name, content) in entries)
-            {
-                using var writer = new StreamWriter(archive.CreateEntry(name).Open());
-                writer.Write(content);
-            }
-        }
-
-        return stream.ToArray();
-    }
-
-    private sealed class StubHandler(Func<HttpRequestMessage, byte[]> respond) : HttpMessageHandler
-    {
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) =>
-            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(respond(request)) });
-    }
 }
