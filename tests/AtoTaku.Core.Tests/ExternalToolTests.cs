@@ -121,6 +121,17 @@ public sealed class VlcTests
         Assert.Contains("--no-qt-error-dialogs", args);
     }
 
+    [Fact]
+    public void BuildArguments_MarksWindowAndVideoWithDelaySeconds()
+    {
+        var args = VlcPlayer.BuildArguments(new AppSettings { DelaySeconds = 360 }, "pw");
+
+        Assert.Contains("--sub-source=marq", args);
+        Assert.Contains("--marq-marquee=遅延済み 360秒", args);
+        Assert.Contains("--marq-position=6", args); // 上(4)＋右(2)
+        Assert.Contains("--input-title-format=あと卓 遅延済み（360秒）← これを共有", args);
+    }
+
     [Theory]
     [InlineData("""{"state":"playing","time":12}""", PlayerState.Playing)]
     [InlineData("""{"state":"paused"}""", PlayerState.Paused)]

@@ -26,6 +26,20 @@ public sealed class VlcPlayer(AppSettings settings, HttpClient http) : IPlayer
         "--no-video-title-show",
         "--rtsp-tcp",
         "--network-caching=1000",
+
+        // 再生中のウィンドウの名前は「<この書式> - VLC media player」になる。$ を含まない書式はそのままの文字になるので、
+        // ストリームのメタデータに左右されず、Discordの共有するウィンドウの一覧で雀魂と見分けられる。
+        $"--input-title-format=あと卓 遅延済み（{settings.DelaySeconds}秒）← これを共有",
+
+        // 視聴者が生の映像と見分けられるよう、VLCが再生する映像の右上にだけ印を重ねる（OBSの元の映像には付かない）。
+        "--sub-source=marq",
+        $"--marq-marquee=遅延済み {settings.DelaySeconds}秒",
+        "--marq-position=6",
+        "--marq-size=24",
+        "--marq-opacity=200",
+        "--marq-x=16",
+        "--marq-y=12",
+        "--freetype-font=Meiryo",
     ];
 
     /// <summary>status.json の state を解釈する。開いている途中などは再生中として扱わない。</summary>
