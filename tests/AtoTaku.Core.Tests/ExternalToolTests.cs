@@ -63,7 +63,8 @@ public sealed class ObsProtocolTests
             {"op":7,"d":{"requestType":"StartStream","requestId":"1","requestStatus":{"result":false,"code":500,"comment":"Streaming is already active."}}}
             """);
 
-        var ex = Assert.Throws<ShareException>(() => ObsProtocol.TryGetResponse(message.RootElement, "1", out _));
+        var ex = Assert.Throws<ObsRequestException>(() => ObsProtocol.TryGetResponse(message.RootElement, "1", out _));
+        Assert.Equal(500, ex.Code);
         Assert.Contains("Streaming is already active.", ex.Message);
     }
 

@@ -8,6 +8,9 @@ public enum SharePhase
     Running,
     Stopping,
     Finished,
+
+    /// <summary>「今すぐ終了」で遅延バッファの残りを捨てて終えた。</summary>
+    Aborted,
     Error,
 }
 
@@ -50,4 +53,4 @@ public sealed record ShareSnapshot(
     string? ErrorMessage);
 
 /// <summary>利用者に見せるメッセージを持つ例外。</summary>
-public sealed class ShareException(string message, Exception? inner = null) : Exception(message, inner);
+public class ShareException(string message, Exception? inner = null) : Exception(message, inner);

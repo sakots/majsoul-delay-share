@@ -1,7 +1,7 @@
 <Window x:Class="AtoTaku.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="あと卓" Icon="Assets/atotaku.ico" Width="560" SizeToContent="Height" ResizeMode="CanMinimize">
+        Title="あと卓" Icon="Assets/atotaku.ico" Width="760" SizeToContent="Height" ResizeMode="CanMinimize">
     <StackPanel Margin="16">
         <Border x:Name="StatusPanel" CornerRadius="8" Padding="20" Background="Gray">
             <StackPanel>
@@ -13,6 +13,7 @@
             <Button x:Name="SettingsButton" Content="設定" Margin="0,0,12,0" Padding="24,8" Click="OnSettingsClick" />
             <Button x:Name="StartButton" Content="開始" Padding="24,8" Click="OnStartClick" />
             <Button x:Name="StopButton" Content="配信終了（残りを再生）" Margin="12,0,0,0" Padding="24,8" Click="OnStopClick" />
+            <Button x:Name="AbortButton" Content="今すぐ終了（残りを捨てる）" Margin="12,0,0,0" Padding="24,8" Click="OnAbortClick" />
         </StackPanel>
         <TextBlock Margin="0,16,0,0" TextWrapping="Wrap" FontWeight="Bold"
                    Text="VCの雑談はリアルタイムです。進行中の手牌・打牌・結果は口に出さないでください。" />

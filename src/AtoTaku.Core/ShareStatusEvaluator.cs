@@ -13,6 +13,7 @@ public static class ShareStatusEvaluator
             SharePhase.Starting => new(ShareStatusKind.Preparing, "準備中", "OBS・MediaMTX・VLCを準備しています。まだ共有しないでください。"),
             SharePhase.Error => new(ShareStatusKind.Error, "エラー", s.ErrorMessage ?? "不明なエラーが発生しました。"),
             SharePhase.Finished => new(ShareStatusKind.Finished, "共有終了", "最後まで再生しました。Discordの画面共有を止めてください。"),
+            SharePhase.Aborted => new(ShareStatusKind.Finished, "共有終了", "残りを再生せずに終了しました。Discordの画面共有を止めてください。"),
             SharePhase.Stopping => new(ShareStatusKind.Draining, "終局後の再生中", playing
                 ? "遅延バッファの残りを再生しています。最後まで共有を続けてください。"
                 : "遅延バッファの残りを待っています。最後まで共有を続けてください。"),

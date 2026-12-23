@@ -18,6 +18,9 @@ public interface IObsClient : IAsyncDisposable
 
     /// <summary>遅延バッファを捨てない通常の停止。</summary>
     Task StopStreamAsync(CancellationToken ct);
+
+    /// <summary>遅延バッファを捨てて止める（OBSの「配信終了（遅延を破棄）」）。</summary>
+    Task ForceStopStreamAsync(CancellationToken ct);
 }
 
 /// <summary>OBSから遅延済みストリームを受け取るローカルのサーバー（MediaMTX）。</summary>

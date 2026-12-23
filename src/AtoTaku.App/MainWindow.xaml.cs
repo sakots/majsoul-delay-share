@@ -179,6 +179,31 @@ public partial class MainWindow : Window
         Render(session.Status);
     }
 
+    private async void OnAbortClick(object sender, RoutedEventArgs e)
+    {
+        if (MessageBox.Show(
+                this,
+                "遅延バッファの残りを捨てて、今すぐ共有を終えます。まだ再生していない残りは視聴者に届きません。終了しますか？",
+                "あと卓", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
+        {
+            return;
+        }
+
+        StopButton.IsEnabled = false;
+        AbortButton.IsEnabled = false;
+        var session = _session!;
+        try
+        {
+            await session.AbortAsync(CancellationToken.None);
+        }
+        catch (ShareException ex)
+        {
+            MessageBox.Show(this, $"{ex.Message}\nOBSの「配信終了」から止めてください。", "あと卓", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+
+        Render(session.Status);
+    }
+
     private void Render(ShareStatus status)
     {
         StatusTitle.Text = status.Title;
@@ -192,8 +217,9 @@ public partial class MainWindow : Window
             ShareStatusKind.Error => Color.FromRgb(0x8E, 0x1B, 0x1B),
             _ => Color.FromRgb(0x5F, 0x63, 0x68),
         });
-        StartButton.IsEnabled = Phase is SharePhase.Idle or SharePhase.Finished or SharePhase.Error;
+        StartButton.IsEnabled = Phase is SharePhase.Idle or SharePhase.Finished or SharePhase.Aborted or SharePhase.Error;
         SettingsButton.IsEnabled = StartButton.IsEnabled;
         StopButton.IsEnabled = Phase == SharePhase.Running;
+        AbortButton.IsEnabled = _session is { IsPlaybackInProgress: true };
     }
 }

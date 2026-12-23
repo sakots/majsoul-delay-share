@@ -195,6 +195,56 @@ public sealed class ShareSessionTests
         Assert.False(session.IsPlaybackInProgress);
     }
 
+    [Fact]
+    public async Task Abort_DiscardsRemainingBufferWhileDraining()
+    {
+        var session = await StartedSession();
+        await session.StopAsync(CancellationToken.None);
+
+        await session.AbortAsync(CancellationToken.None);
+
+        Assert.Equal(["StopStream", "ForceStopStream", "PlayerClose", "MediaStop"], _calls.SkipWhile(c => c != "StopStream"));
+        Assert.Equal(SharePhase.Aborted, session.Phase);
+        Assert.Equal(ShareStatusKind.Finished, session.Status.Kind);
+        Assert.Contains("残りを再生せずに", session.Status.Message);
+        Assert.False(session.IsPlaybackInProgress);
+    }
+
+    [Fact]
+    public async Task Abort_WorksWhileSharing()
+    {
+        var session = await StartedSession();
+
+        await session.AbortAsync(CancellationToken.None);
+
+        Assert.Contains("ForceStopStream", _calls);
+        Assert.Equal(SharePhase.Aborted, session.Phase);
+    }
+
+    [Fact]
+    public async Task Abort_KeepsSharingWhenObsCannotBeStopped()
+    {
+        var session = await StartedSession();
+        _obs.ForceStopError = new ShareException("OBSの操作に失敗しました。");
+
+        await Assert.ThrowsAsync<ShareException>(() => session.AbortAsync(CancellationToken.None));
+
+        Assert.Equal(SharePhase.Running, session.Phase);
+        Assert.DoesNotContain("PlayerClose", _calls);
+        Assert.DoesNotContain("MediaStop", _calls);
+    }
+
+    [Fact]
+    public async Task Abort_IgnoredWhenNotSharing()
+    {
+        var session = CreateSession();
+
+        await session.AbortAsync(CancellationToken.None);
+
+        Assert.Empty(_calls);
+        Assert.Equal(SharePhase.Idle, session.Phase);
+    }
+
     private sealed class FakeTime : TimeProvider
     {
         private DateTimeOffset _now = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
@@ -213,6 +263,8 @@ public sealed class ShareSessionTests
         public ObsDelaySettings? DelayReadback { get; set; }
 
         public Exception? ConnectError { get; set; }
+
+        public Exception? ForceStopError { get; set; }
 
         public Task ConnectAsync(CancellationToken ct)
         {
@@ -255,6 +307,12 @@ public sealed class ShareSessionTests
         {
             calls.Add("StopStream");
             return Task.CompletedTask;
+        }
+
+        public Task ForceStopStreamAsync(CancellationToken ct)
+        {
+            calls.Add("ForceStopStream");
+            return ForceStopError is null ? Task.CompletedTask : Task.FromException(ForceStopError);
         }
 
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;
