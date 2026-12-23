@@ -88,6 +88,13 @@ public sealed class ObsWebSocketClient(Uri url, string password) : IObsClient
         }
     }
 
+    /// <summary>
+    /// obs-websocket に強制停止のリクエストは無いため、OBSの画面が登録する「配信終了（遅延を破棄）」のホットキーを発火する。
+    /// キーを割り当てていなくても発火できる。
+    /// </summary>
+    public Task ForceStopStreamAsync(CancellationToken ct) =>
+        RequestAsync("TriggerHotkeyByName", new { hotkeyName = "OBSBasic.ForceStopStreaming" }, ct);
+
     public async ValueTask DisposeAsync()
     {
         if (_socket is { State: WebSocketState.Open })
