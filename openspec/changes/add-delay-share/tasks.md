@@ -13,9 +13,9 @@
 
 ## 3. 外部ツールとの連携
 
-- [ ] 3.1 obs-websocket v5の認証とリクエスト・レスポンスの組み立てをテストしてから`ObsWebSocketClient`を実装し、テストが通ることを確認する
-- [ ] 3.2 MediaMTXの設定ファイル生成とAPI応答の解釈をテストしてから`MediaMtxServer`を実装し、テストが通ることを確認する
-- [ ] 3.3 VLCの起動引数と`status.json`の解釈をテストしてから`VlcPlayer`を実装し、テストが通ることを確認する
+- [x] 3.1 obs-websocket v5の認証とリクエスト・レスポンスの組み立てをテストしてから`ObsWebSocketClient`を実装し、テストが通ることを確認する
+- [x] 3.2 MediaMTXの設定ファイル生成とAPI応答の解釈をテストしてから`MediaMtxServer`を実装し、テストが通ることを確認する
+- [x] 3.3 VLCの起動引数と`status.json`の解釈をテストしてから`VlcPlayer`を実装し、テストが通ることを確認する
 
 ## 4. 画面
 
