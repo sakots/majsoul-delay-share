@@ -10,6 +10,7 @@
             </StackPanel>
         </Border>
         <StackPanel Margin="0,16,0,0" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="SettingsButton" Content="設定" Margin="0,0,12,0" Padding="24,8" Click="OnSettingsClick" />
             <Button x:Name="StartButton" Content="開始" Padding="24,8" Click="OnStartClick" />
             <Button x:Name="StopButton" Content="配信終了（残りを再生）" Margin="12,0,0,0" Padding="24,8" Click="OnStopClick" />
         </StackPanel>

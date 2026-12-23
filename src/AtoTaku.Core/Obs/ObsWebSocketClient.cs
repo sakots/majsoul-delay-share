@@ -147,8 +147,8 @@ public sealed class ObsWebSocketClient(Uri url, string password) : IObsClient
             _socket.Dispose();
             _socket = null;
             throw new ShareException(authFailed
-                ? "OBSのWebSocketのパスワードが違います。settings.jsonのObsWebSocketPasswordを確認してください。"
-                : $"OBSに接続できません（{url}）。OBSを起動し、「ツール」→「WebSocketサーバー設定」でサーバーを有効にして、settings.jsonのObsWebSocketUrlとObsWebSocketPasswordを確認してください。", ex);
+                ? "OBSのWebSocketのパスワードが違います。「設定」でOBSのWebSocketのパスワードを確認してください。"
+                : $"OBSに接続できません（{url}）。OBSを起動し、「ツール」→「WebSocketサーバー設定」でサーバーを有効にして、あと卓の「設定」でOBSのWebSocketのホスト・ポート・パスワードを確認してください。", ex);
         }
     }
 

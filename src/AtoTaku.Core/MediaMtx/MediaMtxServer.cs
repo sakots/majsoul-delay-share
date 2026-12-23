@@ -18,8 +18,8 @@ public sealed class MediaMtxServer(AppSettings settings, string appDirectory, st
         rtmpAddress: 127.0.0.1:{settings.RtmpPort}
         rtsp: yes
         rtspAddress: 127.0.0.1:{settings.RtspPort}
-        rtpAddress: 127.0.0.1:8000
-        rtcpAddress: 127.0.0.1:8001
+        rtpAddress: 127.0.0.1:{AppSettings.MediaMtxRtpPort}
+        rtcpAddress: 127.0.0.1:{AppSettings.MediaMtxRtcpPort}
         hls: no
         webrtc: no
         srt: no

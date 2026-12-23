@@ -19,14 +19,14 @@ OBS（雀魂のウィンドウ＋雀魂アプリの音声。配信遅延300秒�
 - Windows 10 / 11
 - [.NET 10 デスクトップランタイム](https://dotnet.microsoft.com/download/dotnet/10.0)
 - [OBS Studio](https://obsproject.com/) 28以降（obs-websocketが内蔵されています）
-- [MediaMTX](https://github.com/bluenviron/mediamtx/releases)（`mediamtx_vX.X.X_windows_amd64.zip`）
+- [MediaMTX](https://github.com/bluenviron/mediamtx)（あと卓の設定画面から導入できます）
 - [VLC media player](https://www.videolan.org/vlc/) 3.x
 
 ## 準備
 
 ### 1. MediaMTXとVLC
 
-- MediaMTXのzipを展開し、`mediamtx.exe`を`AtoTaku.App.exe`と同じフォルダの`tools\mediamtx\`に置きます。
+- MediaMTXは、あと卓の「設定」→「MediaMTXを導入」を押すと、GitHubの最新版をダウンロードし、チェックサムを確かめてから`AtoTaku.App.exe`と同じフォルダの`tools\mediamtx\`に置きます。手で置く場合は、[リリース](https://github.com/bluenviron/mediamtx/releases)の`mediamtx_vX.X.X_windows_amd64.zip`を展開し、`mediamtx.exe`を同じ場所に置きます。
 - VLCは通常どおりインストールします（既定の場所は`C:\Program Files\VideoLAN\VLC\vlc.exe`）。
 
 ### 2. OBS
@@ -43,17 +43,21 @@ OBS（雀魂のウィンドウ＋雀魂アプリの音声。配信遅延300秒�
 
 ### 3. あと卓の設定
 
-初回起動時に、`AtoTaku.App.exe`と同じフォルダへ`settings.json`が作られます。場所はあと卓の画面の一番下に表示され、選択してコピーできます。OBSのWebSocketのパスワードを書き込んで保存してください。`settings.json`は「開始」を押すたびに読み込むため、あと卓を起動し直す必要はありません。
+あと卓の「設定」を押すと設定画面が開きます。OBSのWebSocketのパスワードを入力して「保存」を押してください。保存した設定は次の「開始」から使います。共有中は設定を変更できません。
+
+設定は`AtoTaku.App.exe`と同じフォルダの`settings.json`に保存されます（場所はあと卓の画面の一番下に表示され、選択してコピーできます）。保存時に、遅延秒数・ポート番号の範囲や重複・ホスト・ストリームキーを確かめ、問題があれば保存しません。
 
 | 項目 | 既定値 | 内容 |
 | --- | --- | --- |
-| `ObsWebSocketUrl` | `ws://127.0.0.1:4455` | obs-websocketのURL |
+| `ObsWebSocketHost` / `ObsWebSocketPort` | `127.0.0.1` / `4455` | obs-websocketのホストとポート |
 | `ObsWebSocketPassword` | 空 | obs-websocketのパスワード |
 | `DelaySeconds` | `300` | 遅延秒数。300未満にすると開始できません |
 | `MediaMtxPath` | `tools\mediamtx\mediamtx.exe` | MediaMTXの場所（相対パスはアプリのフォルダから） |
 | `VlcPath` | `C:\Program Files\VideoLAN\VLC\vlc.exe` | VLCの場所 |
 | `StreamKey` | `atotaku` | ローカル配信のストリームキー |
-| `RtmpPort` / `RtspPort` / `MediaMtxApiPort` / `VlcHttpPort` | `1935` / `8554` / `9997` / `8090` | このPC内だけで使うポート |
+| `RtmpPort` / `RtspPort` / `MediaMtxApiPort` / `VlcHttpPort` | `1935` / `8554` / `9997` / `8090` | このPC内だけで使うポート。互いに、またMediaMTXが内部で使う8000・8001と重ならないようにします |
+
+v0.1.xの`settings.json`にある`ObsWebSocketUrl`は使われなくなりました。既定以外のURLを使っていた場合は、設定画面でホストとポートを入れ直してください。
 
 ## 使い方
 

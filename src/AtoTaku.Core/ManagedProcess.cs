@@ -13,7 +13,7 @@ internal sealed class ManagedProcess
     {
         if (!File.Exists(path))
         {
-            throw new ShareException($"{toolName}が見つかりません（{path}）。READMEの手順で配置し、settings.jsonのパスを確認してください。");
+            throw new ShareException($"{toolName}が見つかりません（{path}）。あと卓の「設定」で場所を確認してください。");
         }
 
         var info = new ProcessStartInfo(path)
